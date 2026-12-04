@@ -205,14 +205,11 @@ Studio: ${AGENCY_DETAILS.location}`;
                   <Mail className="w-4 h-4 text-[#522D60] shrink-0 mt-0.5" />
                   <div>
                     <div className="font-bold uppercase tracking-wider text-[11px]">
-                      Direct Dispatch
+                      Direct Dispatch (Fictional Demo)
                     </div>
-                    <a
-                      href={`mailto:${AGENCY_DETAILS.email}`}
-                      className="text-[#522D60] font-medium hover:underline mt-0.5 block"
-                    >
+                    <span className="text-[#522D60] font-medium mt-0.5 block">
                       {AGENCY_DETAILS.email}
-                    </a>
+                    </span>
                   </div>
                 </div>
 
@@ -220,14 +217,11 @@ Studio: ${AGENCY_DETAILS.location}`;
                   <Phone className="w-4 h-4 text-[#2b5c84] shrink-0 mt-0.5" />
                   <div>
                     <div className="font-bold uppercase tracking-wider text-[11px]">
-                      Telephone
+                      Telephone (Fictional Demo)
                     </div>
-                    <a
-                      href={`tel:${AGENCY_DETAILS.phone.replace(/\s+/g, '')}`}
-                      className="text-[#181d2c] font-medium hover:underline mt-0.5 block"
-                    >
+                    <span className="text-[#181d2c] font-medium mt-0.5 block">
                       {AGENCY_DETAILS.phone}
-                    </a>
+                    </span>
                   </div>
                 </div>
 
@@ -258,7 +252,7 @@ Studio: ${AGENCY_DETAILS.location}`;
                   <CheckCircle2 className="w-8 h-8 text-[#522D60]" />
                   <div>
                     <div className="text-xs uppercase tracking-widest text-[#522D60] font-semibold">
-                      Inquiry Received
+                      Demo Inquiry Preview Generated
                     </div>
                     <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#181d2c]">
                       Thank you, {formData.name}.
@@ -267,10 +261,10 @@ Studio: ${AGENCY_DETAILS.location}`;
                 </div>
 
                 <p className="text-xs sm:text-sm text-[#3e4452] leading-relaxed mb-6">
-                  Your project brief has been logged with reference{' '}
-                  <strong className="text-[#522D60] font-mono">{inquiryId}</strong>. Our
-                  Principal Strategist reviews all prospective partner briefs personally and will
-                  reach out via email within 24 business hours.
+                  Demonstration reference{' '}
+                  <strong className="text-[#522D60] font-mono">{inquiryId}</strong> has been
+                  generated locally in your browser. This form serves demonstration purposes only—no
+                  emails have been sent and no personal data is transmitted or stored externally.
                 </p>
 
                 {/* Structured Brief Snapshot */}
@@ -356,7 +350,8 @@ Studio: ${AGENCY_DETAILS.location}`;
                     Partner Inquiry Brief
                   </h3>
                   <p className="text-xs text-[#3e4452]">
-                    Fields marked with an asterisk (*) are required.
+                    Fields marked with an asterisk (*) are required. Demonstration only — submissions
+                    remain in your browser and are never emailed or transmitted externally.
                   </p>
                 </div>
 
@@ -541,13 +536,19 @@ Studio: ${AGENCY_DETAILS.location}`;
                 </div>
 
                 {/* Submit Action */}
-                <button
-                  type="submit"
-                  className="w-full py-3.5 bg-[#2b5c84] text-white text-xs uppercase tracking-widest font-semibold rounded-sm hover:bg-[#1e4363] transition-colors flex items-center justify-center gap-2 shadow-xs"
-                >
-                  <Send className="w-3.5 h-3.5 text-white" />
-                  <span>Transmit Inquiry to Studio</span>
-                </button>
+                <div className="space-y-2.5">
+                  <button
+                    type="submit"
+                    className="w-full py-3.5 bg-[#2b5c84] text-white text-xs uppercase tracking-widest font-semibold rounded-sm hover:bg-[#1e4363] transition-colors flex items-center justify-center gap-2 shadow-xs"
+                  >
+                    <Send className="w-3.5 h-3.5 text-white" />
+                    <span>Preview Demo Inquiry Summary</span>
+                  </button>
+                  <p className="text-[11px] text-[#626878] text-center">
+                    Academic prototype notice: No email is linked to this form; all entries remain
+                    client-side for demonstration only.
+                  </p>
+                </div>
               </form>
             )}
           </div>

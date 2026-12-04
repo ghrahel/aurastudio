@@ -210,6 +210,10 @@ export const AuditTeaserTool: React.FC<AuditTeaserToolProps> = ({ onForwardToInq
                   </>
                 )}
               </button>
+              <p className="text-[11px] text-[#626878] text-center">
+                Demonstration tool only — simulated locally in-browser with no external data or
+                email transmission.
+              </p>
             </form>
           </div>
 

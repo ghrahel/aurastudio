@@ -80,6 +80,24 @@ export const HomeServicesOverview: React.FC<HomeOverviewBandsProps> = ({ onNavig
             </button>
           ))}
         </div>
+
+        {/* Bottom-of-Services Conversion Trigger */}
+        <div className="mt-10 pt-8 border-t border-[#181d2c]/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <p className="text-xs sm:text-sm text-[#3e4452]">
+            Ready to pair strategic precision with enduring creative craft?
+          </p>
+          <a
+            href={ROUTE_HASHES.contact}
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('contact');
+            }}
+            className="inline-flex items-center justify-center gap-2.5 w-full sm:w-auto min-h-[48px] px-7 py-3.5 bg-[#2b5c84] text-white text-xs uppercase tracking-widest font-semibold rounded-sm hover:bg-[#1e4363] transition-colors shadow-xs shrink-0"
+          >
+            <span>Book a Discovery Call</span>
+            <ArrowRight className="w-4 h-4 text-[#eab340]" />
+          </a>
+        </div>
       </div>
     </section>
   );

@@ -245,7 +245,10 @@ Studio: ${AGENCY_DETAILS.location}`;
           </div>
 
           {/* Right Column: Inquiry Form or Confirmed State */}
-          <div className="lg:col-span-7 bg-white border border-[#181d2c]/15 p-6 sm:p-10 shadow-xs">
+          <div
+            id="inquiry-form"
+            className="lg:col-span-7 bg-white border border-[#181d2c]/15 p-6 sm:p-10 shadow-xs scroll-mt-28 md:scroll-mt-44"
+          >
             {submitted ? (
               <div className="animate-in fade-in duration-300 py-6">
                 <div className="flex items-center gap-3 text-[#181d2c] mb-4">

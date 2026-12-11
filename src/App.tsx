@@ -27,13 +27,30 @@ export default function App() {
 
   useEffect(() => {
     const handleHashChange = () => {
-      setCurrentPage(parseRouteFromHash(window.location.hash));
-      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+      const nextPage = parseRouteFromHash(window.location.hash);
+      setCurrentPage(nextPage);
+      if (nextPage !== 'contact') {
+        window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+      }
     };
 
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
+
+  useEffect(() => {
+    if (currentPage === 'contact') {
+      const timer = window.setTimeout(() => {
+        const formEl = document.getElementById('inquiry-form');
+        if (formEl && window.innerWidth < 1024) {
+          formEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }, 40);
+      return () => window.clearTimeout(timer);
+    }
+  }, [currentPage]);
 
   useEffect(() => {
     const defaultTitle = 'Aura Studio | Adelaide Boutique Digital Marketing';
@@ -70,6 +87,13 @@ export default function App() {
       window.location.hash = targetHash;
     } else {
       setCurrentPage(page);
+      if (page === 'contact') {
+        const formEl = document.getElementById('inquiry-form');
+        if (formEl && window.innerWidth < 1024) {
+          formEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return;
+        }
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }, []);
@@ -115,6 +139,7 @@ export default function App() {
               isStandalonePage
               initialServiceId={activeServiceId}
               onSelectService={handleSelectServiceForInquiry}
+              onBookCall={() => handleNavigate('contact')}
             />
             <AuditTeaserTool onForwardToInquiry={handleForwardAudit} />
           </>

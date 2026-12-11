@@ -10,15 +10,18 @@ import {
   Layers,
 } from 'lucide-react';
 import { SERVICES } from '../data/agencyData';
+import { ROUTE_HASHES } from '../types/navigation';
 
 interface ServicesSectionProps {
   onSelectService?: (serviceTitle: string) => void;
+  onBookCall?: () => void;
   initialServiceId?: string;
   isStandalonePage?: boolean;
 }
 
 export const ServicesSection: React.FC<ServicesSectionProps> = ({
   onSelectService,
+  onBookCall,
   initialServiceId,
   isStandalonePage = false,
 }) => {
@@ -229,6 +232,29 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
               </div>
             </div>
           </div>
+        </div>
+
+        {/* Bottom-of-Services Conversion Trigger */}
+        <div className="mt-10 pt-8 border-t border-[#181d2c]/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <p className="text-xs sm:text-sm text-[#3e4452]">
+            Unsure which discipline fits your brand right now? Let&apos;s map it out together.
+          </p>
+          <a
+            href={ROUTE_HASHES.contact}
+            onClick={(e) => {
+              if (onBookCall) {
+                e.preventDefault();
+                onBookCall();
+              } else if (onSelectService) {
+                e.preventDefault();
+                onSelectService('');
+              }
+            }}
+            className="inline-flex items-center justify-center gap-2.5 w-full sm:w-auto min-h-[48px] px-7 py-3.5 bg-[#522D60] text-white text-xs uppercase tracking-widest font-semibold rounded-sm hover:bg-[#3e2049] transition-colors shadow-xs shrink-0"
+          >
+            <span>Get in Touch</span>
+            <ArrowRight className="w-4 h-4 text-[#eab340]" />
+          </a>
         </div>
       </div>
     </section>

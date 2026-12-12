@@ -9,6 +9,7 @@ import { TestimonialsSection } from './components/TestimonialsSection';
 import { InquirySection } from './components/InquirySection';
 import { BlogSection } from './components/BlogSection';
 import { Footer } from './components/Footer';
+import { ChatbotWidget } from './components/ChatbotWidget';
 import { HomeServicesOverview, HomeContactBand } from './components/HomeBands';
 import { PageRoute, ROUTE_HASHES, parseRouteFromHash } from './types/navigation';
 
@@ -166,6 +167,9 @@ export default function App() {
 
       {/* Footer */}
       <Footer onNavigate={handleNavigate} />
+
+      {/* Custom Aura Studio Chatbot Widget */}
+      <ChatbotWidget />
     </div>
   );
 }

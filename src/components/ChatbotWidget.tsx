@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import { X } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { X, ArrowRight, Maximize2, Minimize2 } from 'lucide-react';
+import { PageRoute, ROUTE_HASHES } from '../types/navigation';
 
 declare module 'react' {
   namespace JSX {
@@ -17,11 +18,20 @@ declare module 'react' {
   }
 }
 
+interface ChatbotWidgetProps {
+  onNavigate?: (page: PageRoute) => void;
+}
+
 const CHATBOT_ID = 'cmxk44dpp001ndwb7fnqweze7';
 
-export const ChatbotWidget: React.FC = () => {
+export const ChatbotWidget: React.FC<ChatbotWidgetProps> = ({ onNavigate }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [hasOpened, setHasOpened] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [isEmbedReady, setIsEmbedReady] = useState(false);
+  const [canvasHeight, setCanvasHeight] = useState<number>(460);
+  const canvasRef = useRef<HTMLDivElement | null>(null);
+  const embedRef = useRef<HTMLElement | null>(null);
 
   const toggleChat = () => {
     if (!hasOpened) {
@@ -41,55 +51,171 @@ export const ChatbotWidget: React.FC = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen]);
 
+  // Measure the exact pixel height of the chat canvas so Zapier's embed fills 100% cleanly
+  useEffect(() => {
+    const container = canvasRef.current;
+    if (!container) return;
+
+    const updateHeight = () => {
+      const nextHeight = Math.round(container.getBoundingClientRect().height);
+      if (nextHeight > 100) {
+        setCanvasHeight(nextHeight);
+      }
+    };
+
+    updateHeight();
+    const resizeObserver = new ResizeObserver(updateHeight);
+    resizeObserver.observe(container);
+    return () => resizeObserver.disconnect();
+  }, [isOpen, isExpanded]);
+
+  // Flatten default Zapier iframe border/radius when open Shadow DOM is accessible
+  useEffect(() => {
+    if (!hasOpened) return;
+
+    const timer = window.setTimeout(() => setIsEmbedReady(true), 900);
+    const el = embedRef.current;
+    if (!el) return () => window.clearTimeout(timer);
+
+    const applyFlushFrame = () => {
+      const root = el.shadowRoot;
+      if (!root) return;
+      const iframe = root.querySelector('iframe');
+      if (iframe) {
+        iframe.style.border = '0';
+        iframe.style.borderRadius = '0';
+        iframe.style.width = '100%';
+        iframe.style.height = '100%';
+        iframe.style.display = 'block';
+        iframe.addEventListener('load', () => setIsEmbedReady(true), { once: true });
+      }
+    };
+
+    applyFlushFrame();
+    const observer = new MutationObserver(applyFlushFrame);
+    if (el.shadowRoot) {
+      observer.observe(el.shadowRoot, { childList: true, subtree: true });
+    }
+
+    return () => {
+      window.clearTimeout(timer);
+      observer.disconnect();
+    };
+  }, [hasOpened]);
+
+  const handleBookCall = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    setIsOpen(false);
+    if (onNavigate) {
+      e.preventDefault();
+      onNavigate('contact');
+    }
+  };
+
   return (
     <>
-      {/* Aura Studio Framed Chatbot Drawer */}
+      {/* Aura Studio Framed Chatbot Interface */}
       <div
         id="aura-chatbot-panel"
         role="dialog"
-        aria-label="Aura Studio Chat Assistant"
+        aria-label="Aura Studio Concierge Chat"
         aria-hidden={!isOpen}
-        className={`fixed bottom-20 right-4 sm:bottom-22 sm:right-6 z-50 w-[calc(100vw-2rem)] sm:w-[390px] h-[min(560px,calc(100vh-7.5rem))] bg-white border border-[#181d2c]/15 rounded-sm shadow-2xl flex flex-col overflow-hidden transition-all duration-200 origin-bottom-right ${
+        className={`fixed bottom-20 right-4 sm:bottom-22 sm:right-6 z-50 bg-white border border-[#181d2c]/15 rounded-sm shadow-[0_20px_60px_-15px_rgba(24,29,44,0.22)] flex flex-col overflow-hidden transition-all duration-200 origin-bottom-right ${
+          isExpanded
+            ? 'w-[calc(100vw-2rem)] sm:w-[460px] h-[min(680px,calc(100vh-7rem))]'
+            : 'w-[calc(100vw-2rem)] sm:w-[390px] h-[min(560px,calc(100vh-7.5rem))]'
+        } ${
           isOpen
             ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto visible'
             : 'opacity-0 translate-y-3 scale-98 pointer-events-none invisible'
         }`}
       >
-        {/* Architectural Header Bar */}
-        <div className="bg-[#181d2c] text-white px-4 py-3 flex items-center justify-between border-b border-white/10 shrink-0">
-          <div className="flex items-center gap-2.5">
-            <span className="w-2 h-2 rounded-full bg-[#eab340] shrink-0" aria-hidden="true" />
-            <div className="leading-tight">
-              <div className="font-display text-xs sm:text-sm font-bold tracking-wider uppercase text-white">
+        {/* Signature Top Brand Accent Rule */}
+        <div
+          className="h-0.5 w-full bg-gradient-to-r from-[#522D60] via-[#2b5c84] to-[#eab340] shrink-0"
+          aria-hidden="true"
+        />
+
+        {/* Editorial Light Header Matching Aura Studio Navbar */}
+        <div className="bg-white px-4 py-3.5 flex items-center justify-between border-b border-[#181d2c]/10 shrink-0">
+          <div className="flex flex-col">
+            <div className="flex items-center gap-2">
+              <span className="font-display text-sm font-bold tracking-tight text-[#181d2c] uppercase">
                 Aura Studio
-              </div>
-              <div className="text-[10px] uppercase tracking-[0.2em] text-[#8eb8db] font-medium">
-                Studio Concierge
-              </div>
+              </span>
+              <span className="w-2 h-2 rounded-full bg-[#2b5c84] shrink-0" aria-hidden="true" />
+              <span className="text-[10px] uppercase tracking-[0.18em] text-[#522D60] font-semibold">
+                Concierge
+              </span>
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setIsOpen(false)}
-            aria-label="Close Studio Chat"
-            className="min-h-[36px] min-w-[36px] flex items-center justify-center text-[#ebf1f7] hover:text-white hover:bg-white/10 rounded-sm transition-colors focus:outline-hidden focus-visible:ring-1 focus-visible:ring-[#eab340]"
-          >
-            <X className="w-4 h-4" />
-          </button>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setIsExpanded((prev) => !prev)}
+              aria-label={isExpanded ? 'Restore chat window size' : 'Expand chat window'}
+              className="hidden sm:flex min-h-[34px] min-w-[34px] items-center justify-center text-[#626878] hover:text-[#181d2c] hover:bg-[#f6f7fa] rounded-sm transition-colors cursor-pointer focus:outline-hidden focus-visible:ring-1 focus-visible:ring-[#2b5c84]"
+            >
+              {isExpanded ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsOpen(false)}
+              aria-label="Close Studio Chat"
+              className="min-h-[34px] min-w-[34px] flex items-center justify-center text-[#3e4452] hover:text-[#522D60] hover:bg-[#f6f2f8] rounded-sm transition-colors cursor-pointer focus:outline-hidden focus-visible:ring-1 focus-visible:ring-[#522D60]"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
-        {/* Zapier Inline Embed (mounted on first open to preserve exact dimensions & chat history) */}
-        <div className="flex-1 w-full bg-white overflow-hidden relative">
-          {hasOpened && (
-            <zapier-interfaces-chatbot-embed
-              is-popup="false"
-              chatbot-id={CHATBOT_ID}
-              height="100%"
-              width="100%"
-              className="block w-full h-full"
-            />
+        {/* Chat Canvas Container */}
+        <div ref={canvasRef} className="flex-1 min-h-0 w-full bg-white overflow-hidden relative">
+          {/* Editorial Loading State */}
+          {!isEmbedReady && (
+            <div
+              className="absolute inset-0 z-10 bg-white flex flex-col items-center justify-center gap-3 px-6 text-center pointer-events-none"
+              aria-live="polite"
+            >
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-[#522D60] animate-pulse" />
+                <span className="w-2 h-2 rounded-full bg-[#2b5c84] animate-pulse [animation-delay:150ms]" />
+                <span className="w-2 h-2 rounded-full bg-[#eab340] animate-pulse [animation-delay:300ms]" />
+              </div>
+              <p className="text-[11px] uppercase tracking-[0.2em] text-[#3e4452] font-semibold">
+                Connecting to Aura Studio
+              </p>
+            </div>
           )}
+
+          {/* Zapier Inline Embed (mounted on first open to preserve exact dimensions & chat history) */}
+          {hasOpened && (
+            <div className="absolute inset-0 w-full h-full">
+              <zapier-interfaces-chatbot-embed
+                ref={embedRef as React.RefObject<HTMLElement>}
+                is-popup="false"
+                chatbot-id={CHATBOT_ID}
+                height={`${canvasHeight}px`}
+                width="100%"
+                className="block w-full h-full bg-white"
+              />
+            </div>
+          )}
+        </div>
+
+        {/* Studio Conversion Footer Bar */}
+        <div className="bg-[#f6f7fa] border-t border-[#181d2c]/10 px-4 py-2.5 flex items-center justify-between gap-3 shrink-0">
+          <span className="text-[11px] text-[#626878] truncate">
+            Adelaide · Tarntanya
+          </span>
+          <a
+            href={ROUTE_HASHES.contact}
+            onClick={handleBookCall}
+            className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-wider font-semibold text-[#522D60] hover:text-[#2b5c84] transition-colors shrink-0"
+          >
+            <span>Book a Discovery Call</span>
+            <ArrowRight className="w-3.5 h-3.5 text-[#eab340]" />
+          </a>
         </div>
       </div>
 

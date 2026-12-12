@@ -169,7 +169,7 @@ export default function App() {
       <Footer onNavigate={handleNavigate} />
 
       {/* Custom Aura Studio Chatbot Widget */}
-      <ChatbotWidget />
+      <ChatbotWidget onNavigate={handleNavigate} />
     </div>
   );
 }
